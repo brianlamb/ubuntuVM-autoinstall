@@ -1,0 +1,43 @@
+#cloud-config
+autoinstall:
+  version: 1
+
+  identity:
+    hostname: blambuntu-vm
+    username: blamb
+    password: "$6$6lf6L9gLTktUO6rP$b2VGrTpwS/VfdlAp9Tn.jAjQWoLt1zgKwp4M97vN4Qw1Sxc8UCeW.bnoSV9mv8gPpzzRqSh.gNmCS6Q/B/d2R."
+
+  timezone: America/New_York
+
+  ssh:
+    install-server: true
+    allow-pw: true
+
+  storage:
+    layout:
+      name: direct   # whole disk, single ext4 filesystem
+    wipe: superblock-recursive
+
+  packages:
+    - open-vm-tools
+    - open-vm-tools-desktop
+
+    - ubuntu-restricted-extras
+    - ffmpeg
+    - vlc
+    - gstreamer1.0-libav
+    - gstreamer1.0-plugins-bad
+    - gstreamer1.0-plugins-ugly
+    - pavucontrol
+
+    - obs-studio
+    - audacity
+
+    - curl
+    - vim
+
+  late-commands:
+    - curtin in-target --target=/target -- apt-get update
+    - curtin in-target --target=/target -- apt-get install -y unattended-upgrades
+    - curtin in-target --target=/target -- dpkg-reconfigure -f noninteractive unattended-upgrades
+    - curtin in-target --target=/target -- systemctl enable --now open-vm-tools || true
